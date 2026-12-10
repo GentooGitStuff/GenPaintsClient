@@ -1,0 +1,195 @@
+<ctl:AeroWindow x:Class="GenPaintsClient.Views.MainWindow"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ctl="clr-namespace:GenPaintsClient.Controls"
+                xmlns:core="clr-namespace:GenPaintsClient.Core"
+                Title="GenPaint's Client" Width="330" Height="640" MinWidth="290" MinHeight="460"
+                WindowStartupLocation="Manual">
+
+    <ctl:AeroWindow.Resources>
+        <Storyboard x:Key="Spin" RepeatBehavior="Forever">
+            <DoubleAnimation Storyboard.TargetName="SpinnerRotate" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:1.1" />
+        </Storyboard>
+
+        <HierarchicalDataTemplate DataType="{x:Type core:ContactGroup}" ItemsSource="{Binding Contacts}"
+                                  ItemContainerStyle="{StaticResource ContactItemStyle}">
+            <TextBlock TextTrimming="CharacterEllipsis" Margin="0,1,0,1">
+                <Run Text="{Binding Name, Mode=OneWay}" Foreground="{StaticResource HeaderText}" FontWeight="SemiBold" />
+                <Run Text="{Binding CountText, Mode=OneWay}" Foreground="{StaticResource SubtleText}" />
+            </TextBlock>
+        </HierarchicalDataTemplate>
+
+        <DataTemplate DataType="{x:Type core:Contact}">
+            <DockPanel ToolTip="{Binding Status}">
+                <ctl:StatusOrb Status="{Binding Status}" Width="12" Height="12" Margin="2,0,6,0" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                <TextBlock TextTrimming="CharacterEllipsis" VerticalAlignment="Center">
+                    <Run Text="{Binding Prefix, Mode=OneWay}" Foreground="#FF2F6DB5" FontWeight="Bold" />
+                    <Run Text="{Binding Nick, Mode=OneWay}" Foreground="#FF1A1A1A" />
+                    <Run Text="{Binding PersonalMessage, Mode=OneWay, StringFormat=' - {0}', TargetNullValue=''}" Foreground="#FF8A8A8A" />
+                </TextBlock>
+            </DockPanel>
+        </DataTemplate>
+    </ctl:AeroWindow.Resources>
+
+    <Grid>
+        <!-- sign in screen -->
+        <Grid x:Name="SignInPanel" Background="{StaticResource PaneBackground}">
+            <Border Height="200" VerticalAlignment="Top" Background="{StaticResource SceneBrush}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <Grid>
+                    <!-- form -->
+                    <StackPanel x:Name="SignInForm" Width="232" Margin="0,16,0,16" HorizontalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Image Source="{StaticResource LogoImage}" Width="30" Height="30" />
+                            <TextBlock VerticalAlignment="Center" Margin="6,0,0,0" FontSize="15">
+                                <Run Text="GenPaint's" Foreground="#FF1C5BA8" FontWeight="SemiBold" />
+                                <Run Text="Client" Foreground="#FF3E8C1E" />
+                            </TextBlock>
+                        </StackPanel>
+
+                        <ctl:DisplayPicture x:Name="SignInPicture" Width="116" Height="116" Margin="0,18,0,8" HorizontalAlignment="Center"
+                                            Cursor="Hand" ToolTip="Change your display picture" MouseLeftButtonUp="Picture_Click" />
+
+                        <TextBlock Text="Sign in" FontFamily="Segoe UI Light, Segoe UI" FontSize="21" Foreground="{StaticResource HeaderText}" Margin="0,4,0,8" />
+
+                        <TextBox x:Name="NickBox" Style="{StaticResource WatermarkTextBox}" Tag="Nickname" Height="25" />
+                        <Grid Margin="0,6,0,0">
+                            <PasswordBox x:Name="PasswordBox" Height="25" Padding="4,3" PasswordChanged="PasswordBox_Changed" />
+                            <TextBlock x:Name="PasswordHint" Text="Account password (optional)" Foreground="#FF8E9AA8" FontStyle="Italic"
+                                       Margin="7,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                        </Grid>
+
+                        <DockPanel Margin="0,10,0,0">
+                            <TextBlock Text="Sign in as:" VerticalAlignment="Center" Foreground="#FF333333" Margin="0,0,8,0" />
+                            <ComboBox x:Name="StatusCombo" SelectedIndex="0" />
+                        </DockPanel>
+
+                        <CheckBox x:Name="RememberMe" Content="Remember me" Margin="0,12,0,0" />
+                        <CheckBox x:Name="RememberPassword" Content="Remember my password" Margin="0,5,0,0" />
+                        <CheckBox x:Name="AutoSignIn" Content="Sign me in automatically" Margin="0,5,0,0" />
+
+                        <TextBlock x:Name="ErrorText" Foreground="#FFC42B1C" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="Collapsed" />
+
+                        <Button x:Name="SignInButton" Content="Sign in" IsDefault="True" Width="84" Height="25" Margin="0,14,0,0"
+                                HorizontalAlignment="Center" Click="SignIn_Click" />
+
+                        <Button x:Name="ServerToggle" Style="{StaticResource LinkButton}" Content="Server settings ▾" Margin="0,16,0,0"
+                                HorizontalAlignment="Center" Click="ServerToggle_Click" />
+
+                        <Border x:Name="ServerPanel" Style="{StaticResource Pane}" Padding="10" Margin="0,8,0,0" Visibility="Collapsed" Background="#F8FBFF">
+                            <StackPanel>
+                                <TextBlock Text="Server" Foreground="{StaticResource SubtleText}" />
+                                <TextBox x:Name="ServerBox" Height="23" Margin="0,2,0,6" />
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Left" Width="70">
+                                        <TextBlock Text="Port" Foreground="{StaticResource SubtleText}" />
+                                        <TextBox x:Name="PortBox" Height="23" Margin="0,2,0,0" />
+                                    </StackPanel>
+                                    <CheckBox x:Name="SslBox" Content="Use SSL/TLS" VerticalAlignment="Bottom" Margin="12,0,0,4" Checked="Ssl_Changed" Unchecked="Ssl_Changed" />
+                                </DockPanel>
+                                <CheckBox x:Name="InvalidCertBox" Content="Allow untrusted certificates" Margin="0,8,0,0" />
+                                <TextBlock Text="Join these channels" Foreground="{StaticResource SubtleText}" Margin="0,8,0,0" />
+                                <TextBox x:Name="AutoJoinBox" Height="23" Margin="0,2,0,0" ToolTip="Separate channels with commas, e.g. #chat, #help" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- "signing in..." screen with the spinner -->
+                    <StackPanel x:Name="SigningPanel" Width="232" Margin="0,16,0,16" HorizontalAlignment="Center" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <Image Source="{StaticResource LogoImage}" Width="30" Height="30" />
+                            <TextBlock VerticalAlignment="Center" Margin="6,0,0,0" FontSize="15">
+                                <Run Text="GenPaint's" Foreground="#FF1C5BA8" FontWeight="SemiBold" />
+                                <Run Text="Client" Foreground="#FF3E8C1E" />
+                            </TextBlock>
+                        </StackPanel>
+                        <ctl:DisplayPicture x:Name="SigningPicture" Width="116" Height="116" Margin="0,18,0,8" HorizontalAlignment="Center" />
+                        <TextBlock Text="Signing in..." FontFamily="Segoe UI Light, Segoe UI" FontSize="21" Foreground="{StaticResource HeaderText}"
+                                   HorizontalAlignment="Center" Margin="0,8,0,16" />
+                        <!-- spinner. just dots that get more see-through going round, and the whole grid rotates -->
+                        <Grid Width="40" Height="40" HorizontalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                            <Grid.RenderTransform><RotateTransform x:Name="SpinnerRotate" /></Grid.RenderTransform>
+                            <Ellipse Width="8" Height="8" Fill="#FF2B7BD6" VerticalAlignment="Top" HorizontalAlignment="Center" />
+                            <Ellipse Width="7" Height="7" Fill="#E02B7BD6" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,5,5,0" />
+                            <Ellipse Width="7" Height="7" Fill="#C02B7BD6" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                            <Ellipse Width="6" Height="6" Fill="#A02B7BD6" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,5,5" />
+                            <Ellipse Width="6" Height="6" Fill="#802B7BD6" VerticalAlignment="Bottom" HorizontalAlignment="Center" />
+                            <Ellipse Width="5" Height="5" Fill="#602B7BD6" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="5,0,0,5" />
+                            <Ellipse Width="5" Height="5" Fill="#402B7BD6" VerticalAlignment="Center" HorizontalAlignment="Left" />
+                            <Ellipse Width="4" Height="4" Fill="#302B7BD6" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="6,6,0,0" />
+                        </Grid>
+                        <TextBlock x:Name="SigningStatus" Text="{Binding SignInState}" Foreground="{StaticResource SubtleText}" TextWrapping="Wrap"
+                                   TextAlignment="Center" Margin="0,16,0,0" />
+                        <Button Content="Cancel" Width="84" Height="25" Margin="0,18,0,0" HorizontalAlignment="Center" Click="Cancel_Click" />
+                    </StackPanel>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- contact list (shows after you sign in) -->
+        <Grid x:Name="ContactsPanel" Visibility="Collapsed" Background="White">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- header: me -->
+            <Border Background="{StaticResource SceneBrush}" Padding="10,10,8,10">
+                <DockPanel>
+                    <ctl:DisplayPicture x:Name="MyPicture" Width="68" Height="68" DockPanel.Dock="Left" Cursor="Hand"
+                                        Source="{Binding MyPicture}" Status="{Binding MyStatus}" Nick="{Binding MyNick}"
+                                        ToolTip="Change your display picture" MouseLeftButtonUp="Picture_Click" />
+                    <StackPanel Margin="8,2,0,0" VerticalAlignment="Center">
+                        <Button x:Name="NameButton" Style="{StaticResource ToolButton}" HorizontalAlignment="Left" Padding="3,1" Click="NameButton_Click"
+                                ToolTip="Change your status">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock TextTrimming="CharacterEllipsis" MaxWidth="170">
+                                    <Run Text="{Binding MyNick, Mode=OneWay}" FontSize="15" Foreground="#FF1A1A1A" />
+                                    <Run Text="{Binding MyStatusText, Mode=OneWay}" Foreground="{StaticResource SubtleText}" />
+                                </TextBlock>
+                                <Path Data="M0,0 H7 L3.5,4Z" Fill="#FF3C5A80" Margin="5,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBox x:Name="PersonalMessageBox" Style="{StaticResource GhostTextBox}" Tag="&lt;Share a quick message&gt;"
+                                 Margin="0,3,0,0" MaxLength="120" KeyDown="PersonalMessage_KeyDown" LostKeyboardFocus="PersonalMessage_LostFocus" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- search + actions -->
+            <Border Grid.Row="1" Background="{StaticResource ToolbarBrush}" BorderBrush="#FFC5D5E8" BorderThickness="0,1,0,1" Padding="6,5">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="4,2" ToolTip="Server messages" Click="Server_Click" Margin="2,0,0,0">
+                        <Path Data="F0 M1,0 H13 V9 H1Z M3,2 H11 V7 H3Z M5,10 H9 V11 H11 V12 H3 V11 H5Z" Fill="#FF3C5A80" />
+                    </Button>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ToolButton}" Padding="4,2" ToolTip="Join a channel" Click="Join_Click" Margin="4,0,0,0">
+                        <Grid>
+                            <TextBlock Text="#" FontWeight="Bold" FontSize="13" Foreground="#FF3C5A80" Margin="0,-2,0,0" />
+                            <Path Data="M3,0 H5 V3 H8 V5 H5 V8 H3 V5 H0 V3 H3Z" Fill="#FF3E9414" Margin="8,7,-4,0" />
+                        </Grid>
+                    </Button>
+                    <TextBox x:Name="SearchBox" Style="{StaticResource WatermarkTextBox}" Tag="Search contacts and channels..." Height="23"
+                             TextChanged="Search_Changed" />
+                </DockPanel>
+            </Border>
+
+            <!-- the list -->
+            <TreeView x:Name="ContactTree" Grid.Row="2" BorderThickness="0" Background="Transparent" Padding="2,4,2,4"
+                      ItemsSource="{Binding Groups}" ItemContainerStyle="{StaticResource GroupItemStyle}"
+                      VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                      MouseDoubleClick="Tree_DoubleClick" PreviewMouseRightButtonDown="Tree_RightClick" KeyDown="Tree_KeyDown" />
+
+            <!-- footer -->
+            <Border Grid.Row="3" Background="{StaticResource ToolbarBrush}" BorderBrush="#FFC5D5E8" BorderThickness="0,1,0,0" Padding="8,5">
+                <DockPanel>
+                    <Image Source="{StaticResource LogoImage}" Width="16" Height="16" DockPanel.Dock="Left" Margin="0,0,6,0" />
+                    <Button Style="{StaticResource LinkButton}" Content="Sign out" DockPanel.Dock="Right" Click="SignOut_Click" />
+                    <TextBlock Text="{Binding FooterText}" Foreground="{StaticResource SubtleText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</ctl:AeroWindow>
